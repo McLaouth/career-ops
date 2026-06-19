@@ -454,12 +454,34 @@ search_queries:
 #   workable        apply.workable.com/<slug>
 #   smartrecruiters (careers|jobs).smartrecruiters.com/<slug>
 #   recruitee       <slug>.recruitee.com
+#   teamtailor      <slug>.teamtailor.com  (RSS feed at careers_url/jobs.rss)
 #
 # When the public careers URL is a branded custom domain (e.g.
 # careers.adyen.com), set `provider: smartrecruiters` explicitly to
-# bypass detect(). The `provider:` field wins over auto-detection.
+# bypass detect(). For Teamtailor custom domains (e.g.
+# careers.bookingkit.com) set `provider: teamtailor` instead.
+# The `provider:` field wins over auto-detection.
 
 tracked_companies:
+
+  # ── Teamtailor provider examples ──────────────────────────────────────
+  # These entries are NOT curated companies — they demonstrate the two
+  # Teamtailor URL patterns. Replace or remove them as you see fit.
+  #
+  # Pattern 1 — auto-detect: any *.teamtailor.com careers_url is picked up
+  # automatically; the scanner fetches careers_url/jobs.rss.
+  - name: Vira Games
+    careers_url: https://viragames.teamtailor.com
+    notes: "Kyiv UA / Stockholm SE. Mobile gaming studio."
+    enabled: false
+
+  # Pattern 2 — custom domain: set `provider: teamtailor` so the scanner
+  # knows to fetch careers_url/jobs.rss instead of treating it as a generic page.
+  - name: Bookingkit
+    careers_url: https://careers.bookingkit.com
+    provider: teamtailor
+    notes: "Berlin DE. Online booking SaaS."
+    enabled: false
 
   # -- AI Labs & LLM providers --
 
