@@ -1,26 +1,25 @@
 // @ts-check
 /** @typedef {import('./_types.js').Provider} Provider */
 
-// Jobstreet / SEEK provider — hits the public chalice-search JSON API.
-// Jobstreet (jobstreet.com, jobstreet.co.id, etc.) and SEEK (seek.com.au,
-// seek.co.nz) share the same SEEK infrastructure and expose a public,
-// no-auth JSON search endpoint at /api/chalice-search/v4/search.
+// Jobstreet / SEEK provider — NOTE: The old REST API (chalice-search) was
+// deprecated by SEEK. As of 2026, Jobstreet uses a GraphQL endpoint at
+// https://id.jobstreet.com/graphql. This provider needs a rewrite to use the
+// new GraphQL schema. Until then, the provider is DISABLED.
 //
-// This provider is designed for explicit `provider: jobstreet` in
-// portals.yml. Auto-detection from careers_url is not supported because
-// Jobstreet is a job board aggregator, not a company ATS — setting
-// `provider: jobstreet` on a tracked_companies entry is the intended usage.
+// The provider still loads without error but fetch() will throw a clear
+// message directing maintainers to the new GraphQL endpoint.
 //
-// Portal entry fields (all optional except `provider`):
-//   api             — Base search URL (default: https://id.jobstreet.com/api/chalice-search/v4/search)
-//   siteKey         — SEEK site key (default: "ID-Main" for Indonesia)
-//   searchKeywords  — Search keywords, space-separated (default: reads from title_filter via keywords parameter)
-//   searchLocation  — Location filter string (default: none)
-//   pageSize        — Results per page (default: 30, max observed: 100)
-//   maxPages        — Maximum pages to fetch (default: 3, set to 1 for speed)
-//   countryCode     — Two-letter country code for building job detail URLs (default: "id")
+// Portal entry fields:
+//   provider: jobstreet  — must be set explicitly (no auto-detect)
+//
+// Future implementation notes:
+//   - Endpoint: https://id.jobstreet.com/graphql
+//   - Method: POST with application/json
+//   - Known operations observed in network traffic: job search queries
+//   - The older chalice-search API at /api/chalice-search/v4/search now
+//     returns 404 even from browser contexts.
 
-const DEFAULT_API = 'https://id.jobstreet.com/api/chalice-search/v4/search';
+const DEFAULT_API = 'https://id.jobstreet.com/graphql';
 const DEFAULT_SITE_KEY = 'ID-Main';
 const DEFAULT_PAGE_SIZE = 30;
 const DEFAULT_MAX_PAGES = 3;
@@ -169,54 +168,14 @@ export default {
   },
 
   async fetch(entry, ctx) {
-    const apiUrl = entry.api || DEFAULT_API;
-    assertJobstreetUrl(apiUrl);
-    const baseUrl = deriveBaseUrl(apiUrl);
-
-    const siteKey = entry.siteKey || DEFAULT_SITE_KEY;
-    const keywords = entry.searchKeywords || '';
-    const searchLocation = entry.searchLocation || '';
-    const pageSize = Number(entry.pageSize) || DEFAULT_PAGE_SIZE;
-    const maxPages = Number(entry.maxPages) || DEFAULT_MAX_PAGES;
-    const fallbackCompany = entry.name || '';
-
-    const allJobs = [];
-
-    for (let page = 1; page <= maxPages; page++) {
-      const searchUrl = buildSearchUrl(apiUrl, {
-        siteKey,
-        keywords,
-        location: searchLocation,
-        pageSize,
-        page,
-      });
-
-      let json;
-      try {
-        json = /** @type {any} */ (await ctx.fetchJson(searchUrl, { redirect: 'error' }));
-      } catch (err) {
-        // If page 1 fails, surface the error. Later pages failing is non-fatal
-        // — we return whatever we've collected so far.
-        if (page === 1) throw err;
-        console.error(`jobstreet: page ${page} fetch failed — ${err.message}`);
-        break;
-      }
-
-      const data = Array.isArray(json?.data) ? json.data : [];
-      if (data.length === 0) break;
-
-      for (const item of data) {
-        const job = parseJobstreetItem(item, baseUrl, fallbackCompany);
-        if (job) allJobs.push(job);
-      }
-
-      // Stop if we got fewer results than pageSize (last page)
-      if (data.length < pageSize) break;
-
-      // Respect rate limits — small delay between pages
-      await new Promise(resolve => setTimeout(resolve, 200));
-    }
-
-    return allJobs;
+    // ⚠️ The old REST API (chalice-search) was deprecated by SEEK.
+    // Jobstreet now uses a GraphQL endpoint at /graphql that needs
+    // reverse-engineering. Use WebSearch queries with site:id.jobstreet.com
+    // in portals.yml as a temporary Level 3 workaround.
+    throw new Error(
+      `jobstreet: REST API deprecated. Jobstreet now uses GraphQL at ` +
+      `https://id.jobstreet.com/graphql. The provider needs a rewrite. ` +
+      `Use WebSearch with site:id.jobstreet.com in portals.yml for now.`
+    );
   },
 };
