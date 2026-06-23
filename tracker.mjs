@@ -168,7 +168,7 @@ const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 // "鈥?" / "鈥" variants. Only short placeholder cells are repaired — free-text
 // notes are preserved as-is rather than risk corrupting real content.
 function repairPlaceholder(cell) {
-  if (/^鈥.{0,2}$/.test(cell)) return '—';
+  if (/^鈥.{0,2}$/.test(cell) || cell === '\uFFFD' || cell === '' || cell === '') return '—';
   return cell;
 }
 

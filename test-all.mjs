@@ -13,7 +13,7 @@
 
 import { execSync, execFileSync, spawn } from 'child_process';
 import { readFileSync, existsSync, readdirSync, mkdtempSync, mkdirSync, writeFileSync, rmSync, realpathSync } from 'fs';
-import { join, dirname } from 'path';
+import { join, dirname, isAbsolute, normalize } from 'path';
 import { tmpdir } from 'os';
 import { fileURLToPath, pathToFileURL } from 'url';
 
@@ -100,10 +100,18 @@ function readFile(path) {
   let fullPath = join(ROOT, path);
   if (process.platform === 'win32' && existsSync(fullPath)) {
     const content = readFileSync(fullPath, 'utf-8');
-    if (content.length < 500 && !content.includes('\n') && (content.includes('/') || content.includes('\\'))) {
-      const targetPath = join(dirname(fullPath), content.trim());
-      if (existsSync(targetPath)) {
-        return readFileSync(targetPath, 'utf-8');
+    if (content.length < 500 && !content.includes('\n')) {
+      const trimmed = content.trim();
+      if (/^[A-Za-z0-9._\-/\\]+$/.test(trimmed) && !isAbsolute(trimmed) && (trimmed.includes('/') || trimmed.includes('\\'))) {
+        const targetPath = normalize(join(dirname(fullPath), trimmed));
+        if (existsSync(targetPath)) {
+          const resolvedTarget = realpathSync(targetPath);
+          const resolvedRoot = realpathSync(ROOT);
+          const resolvedDir = realpathSync(dirname(fullPath));
+          if (resolvedTarget.startsWith(resolvedRoot) || resolvedTarget.startsWith(resolvedDir)) {
+            return readFileSync(targetPath, 'utf-8');
+          }
+        }
       }
     }
     return content;
