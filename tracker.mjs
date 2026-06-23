@@ -168,11 +168,11 @@ const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 // "鈥?" / "鈥" variants. Only short placeholder cells are repaired — free-text
 // notes are preserved as-is rather than risk corrupting real content.
 function repairPlaceholder(cell) {
-  if (/^鈥.{0,2}$/.test(cell) || cell === '\uFFFD' || cell === '' || cell === '') return '—';
+  if (/^鈥.{0,2}$/.test(cell) || cell === '\uFFFD' || cell === '') return '—';
   return cell;
 }
 
-// ── Markdown parsing ────────────────────────────────────────────────
+// ── Markdown parsing ────────────────────────────────────────────
 
 function parseMarkdownRows(text, diag) {
   const rows = [];
@@ -265,7 +265,7 @@ function mdHash() {
   return createHash('sha256').update(readFileSync(MD_PATH)).digest('hex');
 }
 
-// ── Sync (markdown → derived index) ─────────────────────────────────
+// ── Sync (markdown → derived index) ────────────────────────────────────
 
 function reportDiagnostics(diag) {
   const total = Object.values(diag).reduce((a, b) => a + b, 0);
@@ -368,7 +368,7 @@ function ensureFresh(db, states) {
   syncIndex(db, states);
 }
 
-// ── Query helpers ───────────────────────────────────────────────────
+// ── Query helpers ───────────────────────────────────────────────
 
 function flagValue(args, flag) {
   const idx = args.indexOf(flag);
@@ -455,7 +455,7 @@ async function history(args) {
   }
 }
 
-// ── Export (index → canonical markdown) ─────────────────────────────
+// ── Export (index → canonical markdown) ──────────────────────────────────
 // The inverse of sync: regenerates the canonical table from the index. Used by
 // the round-trip tests (md → db → md must be lossless for clean input), and as
 // a repaired copy the user can review and adopt by hand. It never touches
@@ -592,7 +592,7 @@ async function rollbackMigration(args) {
   console.log('The database at ' + DB_PATH + ' is now a derived index.');
 }
 
-// ── Main ────────────────────────────────────────────────────────────
+// ── Main ────────────────────────────────────────────────────────
 
 const COMMANDS = {
   sync,
