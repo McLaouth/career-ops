@@ -113,7 +113,6 @@ const SYSTEM_PATHS = [
   'batch/batch-runner.sh',
   'batch/README.md',
   'dashboard/',
-  'web/',
   'templates/',
   'fonts/',
   'examples/',
