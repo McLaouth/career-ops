@@ -26,9 +26,7 @@ export function extractUrls(body) {
 export function isCleanUrl(url) {
   try {
     const u = new URL(url);
-    const host = u.hostname.toLowerCase();
-    const pathname = u.pathname.toLowerCase();
-    const search = u.search.toLowerCase();
+    const lowerUrl = url.toLowerCase();
 
     // Deny tracking, unsubscribe, and boilerplate elements
     const badKeywords = [
@@ -38,7 +36,7 @@ export function isCleanUrl(url) {
       'linkedin.com/legal', 'linkedin.com/help', 'linkedin.com/settings'
     ];
 
-    if (badKeywords.some(kw => host.includes(kw) || pathname.includes(kw) || search.includes(kw))) {
+    if (badKeywords.some(kw => lowerUrl.includes(kw))) {
       return false;
     }
 
