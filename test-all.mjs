@@ -4385,8 +4385,8 @@ try {
   fail(`ATS ligature suppression test crashed: ${e.message}`);
 }
 
-// ── 27. Provider — breezy ───────────────────────────────────────
-console.log('\n27. Provider — breezy');
+// ── 28. Provider — breezy ───────────────────────────────────────
+console.log('\n28. Provider — breezy');
 
 try {
   const breezy = (await import(pathToFileURL(join(ROOT, 'providers/breezy.mjs')).href)).default;
@@ -4488,6 +4488,69 @@ try {
 
 } catch (e) {
   fail(`breezy provider tests crashed: ${e.message}`);
+}
+
+// ── 29. SCAN COOLDOWN FILTER ──────────────────────────────────
+
+console.log('\n29. Scan cooldown filter');
+try {
+  const { addDays, buildCooldownFilter, shouldDedupScanHistoryRow } = await import(pathToFileURL(join(ROOT, 'scan.mjs')).href);
+
+  // addDays tests
+  if (addDays('2026-06-24', 180) === '2026-12-21') {
+    pass('addDays computes date correctly (180 days)');
+  } else {
+    fail(`addDays expected 2026-12-21 but got ${addDays('2026-06-24', 180)}`);
+  }
+
+  // shouldDedupScanHistoryRow tests
+  const activeCo = shouldDedupScanHistoryRow({ firstSeen: '2026-06-24', status: 'cooldown:CompanyA:2026-12-21' }, { today: '2026-06-25' });
+  const expiredCo = shouldDedupScanHistoryRow({ firstSeen: '2026-06-24', status: 'cooldown:CompanyA:2026-12-21' }, { today: '2026-12-22' });
+  if (activeCo === true && expiredCo === false) {
+    pass('shouldDedupScanHistoryRow dedups active cooldowns and lets expired ones through');
+  } else {
+    fail(`shouldDedupScanHistoryRow wrong: activeCo=${activeCo}, expiredCo=${expiredCo}`);
+  }
+
+  // buildCooldownFilter tests
+  const windows = {
+    CompanyA: {
+      same_role_days: 180,
+      cross_role_bucket: 'all_EM_roles',
+      applied_to: ['Senior Software Engineer'],
+      last_apply_date: '2026-06-01',
+    }
+  };
+
+  const filterToday = '2026-06-15'; // within 180 days from 2026-06-01 (cooldownUntil = 2026-11-28)
+  const filterExpired = '2026-12-01'; // expired
+
+  const cooldownFilterActive = buildCooldownFilter(windows, filterToday);
+  const cooldownFilterExpired = buildCooldownFilter(windows, filterExpired);
+
+  // Exact/substring role match test
+  const jobSameRole = { company: 'Company A', title: 'Senior Software Engineer' };
+  const jobSubRole = { company: 'CompanyA Corp', title: 'Lead Senior Software Engineer' };
+  const jobOtherRole = { company: 'Company A', title: 'Staff QA Engineer' };
+  const jobCrossRole = { company: 'Company A', title: 'Engineering Manager' };
+
+  if (cooldownFilterActive(jobSameRole).skip === true &&
+      cooldownFilterActive(jobSubRole).skip === true &&
+      cooldownFilterActive(jobOtherRole).skip === false &&
+      cooldownFilterActive(jobCrossRole).skip === true) {
+    pass('cooldownFilter active skips same role, substring role, and cross role bucket matches');
+  } else {
+    fail(`cooldownFilter active: sameRole=${cooldownFilterActive(jobSameRole).skip}, subRole=${cooldownFilterActive(jobSubRole).skip}, otherRole=${cooldownFilterActive(jobOtherRole).skip}, crossRole=${cooldownFilterActive(jobCrossRole).skip}`);
+  }
+
+  if (cooldownFilterExpired(jobSameRole).skip === false) {
+    pass('cooldownFilter does not skip when cooldown window has expired');
+  } else {
+    fail('cooldownFilter skipped job after expiration');
+  }
+
+} catch (e) {
+  fail(`cooldown filter tests crashed: ${e.message}`);
 }
 
 // ── SUMMARY ─────────────────────────────────────────────────────
