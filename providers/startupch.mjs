@@ -19,7 +19,7 @@
 // descriptive error if the error page comes back — so the scan logs it (visible,
 // retried next run) instead of silently reporting zero jobs.
 //
-// Auto-detects from a careers_url containing `startup.ch`.
+// Auto-detects from a careers_url whose host is startup.ch.
 
 const HOME_URL = 'https://www.startup.ch/';
 const LIST_URL = 'https://www.startup.ch/jobs';
@@ -57,8 +57,9 @@ export default {
   id: 'startupch',
 
   detect(entry) {
-    const url = entry.careers_url || '';
-    return /startup\.ch/i.test(url) ? { url: LIST_URL } : null;
+    let host;
+    try { host = new URL(entry.careers_url || '').hostname; } catch { return null; }
+    return /(^|\.)startup\.ch$/i.test(host) ? { url: LIST_URL } : null;
   },
 
   async fetch(entry /* , ctx */) {

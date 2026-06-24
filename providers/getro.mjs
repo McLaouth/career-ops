@@ -29,15 +29,7 @@
 // hard safety cap. Jobs with no created_at are kept ("missing data = pass",
 // same rule as the location filter).
 
-// Normalize an ISO-8601 string or epoch (seconds/ms) to epoch ms; undefined
-// when missing or unparseable (matches the optional Job.postedAt typedef).
-function toEpochMs(value) {
-  if (value == null) return undefined;
-  const n = typeof value === 'number' ? value : Number(value);
-  if (Number.isFinite(n) && n > 0) return n < 1e12 ? n * 1000 : n;
-  const parsed = Date.parse(value);
-  return Number.isNaN(parsed) ? undefined : parsed;
-}
+import { toEpochMs } from './_http.mjs';
 
 const API_BASE = 'https://api.getro.com/api/v2/collections';
 const HITS_PER_PAGE = 20;          // API hard-caps page size at 20

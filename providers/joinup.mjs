@@ -14,17 +14,9 @@
 // Each hit: { title|headline, startup (employer), slug, location, created }.
 // Public posting URL: https://joinup.ch/job/{slug}
 //
-// Auto-detects from a careers_url containing `joinup.ch`.
+// Auto-detects from a careers_url whose host is joinup.ch.
 
-// Normalize an ISO-8601 string or epoch (seconds/ms) to epoch ms; undefined
-// when missing or unparseable (matches the optional Job.postedAt typedef).
-function toEpochMs(value) {
-  if (value == null) return undefined;
-  const n = typeof value === 'number' ? value : Number(value);
-  if (Number.isFinite(n) && n > 0) return n < 1e12 ? n * 1000 : n;
-  const parsed = Date.parse(value);
-  return Number.isNaN(parsed) ? undefined : parsed;
-}
+import { toEpochMs } from './_http.mjs';
 
 const BROWSE_URL = 'https://joinup.ch/browse/jobs';
 
@@ -33,8 +25,9 @@ export default {
   id: 'joinup',
 
   detect(entry) {
-    const url = entry.careers_url || '';
-    return /joinup\.ch/i.test(url) ? { url: BROWSE_URL } : null;
+    let host;
+    try { host = new URL(entry.careers_url || '').hostname; } catch { return null; }
+    return /(^|\.)joinup\.ch$/i.test(host) ? { url: BROWSE_URL } : null;
   },
 
   async fetch(entry, ctx) {

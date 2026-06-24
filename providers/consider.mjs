@@ -24,15 +24,7 @@
 // `consider_size` (default 500) caps how many newest/featured jobs are pulled in
 // the single request. Boards larger than that are truncated (rare for VC boards).
 
-// Normalize an ISO-8601 string or epoch (seconds/ms) to epoch ms; undefined
-// when missing or unparseable (matches the optional Job.postedAt typedef).
-function toEpochMs(value) {
-  if (value == null) return undefined;
-  const n = typeof value === 'number' ? value : Number(value);
-  if (Number.isFinite(n) && n > 0) return n < 1e12 ? n * 1000 : n;
-  const parsed = Date.parse(value);
-  return Number.isNaN(parsed) ? undefined : parsed;
-}
+import { toEpochMs } from './_http.mjs';
 
 const ENDPOINT_PATH = '/api-boards/search-jobs';
 const DEFAULT_SIZE = 500;
