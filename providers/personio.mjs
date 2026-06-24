@@ -12,10 +12,13 @@
 // Auto-detects from careers_url; no extra config needed.
 
 function resolveSlugHost(entry) {
-  const url = entry.careers_url || entry.api || '';
-  const m = url.match(/^https?:\/\/([a-z0-9-]+)\.jobs\.personio\.(com|de)(?:[/:?#]|$)/i);
-  if (!m) return null;
-  return { slug: m[1], tld: m[2] };
+  // Try both careers_url and api: an entry may have a branded careers page plus
+  // an explicit Personio feed URL, and either can carry the slug.
+  for (const url of [entry.careers_url, entry.api]) {
+    const m = (url || '').match(/^https?:\/\/([a-z0-9-]+)\.jobs\.personio\.(com|de)(?:[/:?#]|$)/i);
+    if (m) return { slug: m[1], tld: m[2] };
+  }
+  return null;
 }
 
 /** @type {Provider} */

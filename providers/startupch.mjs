@@ -30,10 +30,13 @@ const BROWSER_HEADERS = {
 };
 
 function decodeEntities(s) {
+  // Unescape `&amp;` LAST so it can't double-unescape entities produced by the
+  // other replacements (CodeQL: double escaping/unescaping).
   return s
-    .replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&#x27;/g, "'")
+    .replace(/&#39;/g, "'").replace(/&#x27;/g, "'")
     .replace(/&quot;/g, '"').replace(/&auml;/g, 'ä').replace(/&ouml;/g, 'ö')
-    .replace(/&uuml;/g, 'ü').replace(/&nbsp;/g, ' ').trim();
+    .replace(/&uuml;/g, 'ü').replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&').trim();
 }
 
 async function fetchWithTimeout(url, headers, timeoutMs = 12000) {

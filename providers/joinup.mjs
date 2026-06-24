@@ -33,14 +33,16 @@ export default {
   async fetch(entry, ctx) {
     const html = await ctx.fetchText(BROWSE_URL);
     const m = html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
-    if (!m) return [];
+    // Fail closed: a missing/unparseable __NEXT_DATA__ is a scraper break, not an
+    // empty board — throw so the scan logs it instead of silently reporting zero.
+    if (!m) throw new Error(`joinup: ${entry.name} page is missing __NEXT_DATA__ (structure changed?)`);
     let hits = [];
     try {
       const data = JSON.parse(m[1]);
       const ir = data?.props?.pageProps?.serverState?.initialResults?.jobs?.results;
       hits = Array.isArray(ir) && ir[0]?.hits ? ir[0].hits : [];
-    } catch {
-      return [];
+    } catch (err) {
+      throw new Error(`joinup: ${entry.name} failed to parse __NEXT_DATA__ — ${err.message}`);
     }
     return hits
       .filter(h => h && h.slug && (h.title || h.headline))
