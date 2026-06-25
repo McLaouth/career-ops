@@ -211,10 +211,15 @@ async function main() {
           let company = 'Email-Ingest';
           let title = 'Clean Link';
           
-          if (url.includes('greenhouse.io')) {
+          let hostname = '';
+          try {
+            hostname = new URL(url).hostname;
+          } catch {}
+
+          if (hostname === 'boards.greenhouse.io' || hostname.endsWith('.greenhouse.io')) {
             const m = url.match(/boards\.greenhouse\.io\/([^/]+)/);
             if (m) company = m[1];
-          } else if (url.includes('lever.co')) {
+          } else if (hostname === 'jobs.lever.co' || hostname.endsWith('.lever.co')) {
             const m = url.match(/jobs\.lever\.co\/([^/]+)/);
             if (m) company = m[1];
           }

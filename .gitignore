@@ -38,6 +38,8 @@ modes/_profile.md
 
 # Secrets (never commit — use .env.example as template)
 .env
+config/gmail-credentials.json
+config/gmail-token.json
 
 # Generated
 .resolved-prompt-*
