@@ -318,8 +318,27 @@ export function buildCooldownFilter(windows, today) {
     for (const [windowCompany, window] of Object.entries(windows)) {
       const windowCompanyLower = windowCompany.toLowerCase().replace(/[^a-z0-9]/g, '');
       
-      // Case-insensitive substring/equality match on company
-      if (jobCompanyLower.includes(windowCompanyLower) || windowCompanyLower.includes(jobCompanyLower)) {
+      // 1. Exact normalized check (handles "Company A" vs "CompanyA")
+      let companyMatches = (jobCompanyLower === windowCompanyLower);
+
+      // 2. Token-boundary match (handles "Google" vs "Google Cloud" without matching "Box" vs "Boxed"/"Dropbox")
+      if (!companyMatches) {
+        const windowTokens = windowCompany.toLowerCase().match(/[a-z0-9]+/g) || [];
+        const jobTokens = (job.company || '').toLowerCase().match(/[a-z0-9]+/g) || [];
+        if (windowTokens.length > 0 && jobTokens.length > 0) {
+          const windowSet = new Set(windowTokens);
+          const jobSet = new Set(jobTokens);
+
+          // All tokens of the shorter name must be present in the longer name
+          if (windowTokens.length <= jobTokens.length) {
+            companyMatches = windowTokens.every(t => jobSet.has(t));
+          } else {
+            companyMatches = jobTokens.every(t => windowSet.has(t));
+          }
+        }
+      }
+
+      if (companyMatches) {
         const lastApplyDate = window.last_apply_date;
         const sameRoleDays = Number(window.same_role_days || 0);
         if (!lastApplyDate) continue;

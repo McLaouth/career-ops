@@ -4543,6 +4543,13 @@ try {
     fail(`cooldownFilter active: sameRole=${cooldownFilterActive(jobSameRole).skip}, subRole=${cooldownFilterActive(jobSubRole).skip}, otherRole=${cooldownFilterActive(jobOtherRole).skip}, crossRole=${cooldownFilterActive(jobCrossRole).skip}`);
   }
 
+  const resultSame = cooldownFilterActive(jobSameRole);
+  if (resultSame.reason === 'cooldown:CompanyA:2026-11-28' && resultSame.cooldownUntil === '2026-11-28') {
+    pass('cooldownFilter returns correct reason and cooldownUntil properties to lock history contract');
+  } else {
+    fail(`cooldownFilter contract wrong: reason=${resultSame.reason}, cooldownUntil=${resultSame.cooldownUntil}`);
+  }
+
   if (cooldownFilterExpired(jobSameRole).skip === false) {
     pass('cooldownFilter does not skip when cooldown window has expired');
   } else {
