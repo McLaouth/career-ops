@@ -112,6 +112,7 @@ const SYSTEM_PATHS = [
   'validate-portals.mjs',
   'verify-portals.mjs',
   'updater-migration-tests.mjs',
+  'validate-system-paths-coverage.mjs',
   'batch/batch-prompt.md',
   'batch/batch-runner.sh',
   'batch/README.md',
